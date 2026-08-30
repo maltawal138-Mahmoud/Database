@@ -1,0 +1,1590 @@
+SQL> BEGIN
+  2    FOR t IN (SELECT table_name FROM user_tables
+  3              WHERE table_name IN ('PAYMENT','ORDER_ITEM','ORDERS','RESERVATION',
+  4                                   'MENU_ITEM','CATEGORY','TABLE_INFO','EMPLOYEE',
+  5                                   'CUSTOMER','INVENTORY'))
+  6    LOOP
+  7      EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS';
+  8    END LOOP;
+  9  END;
+ 10  /
+
+PL/SQL procedure successfully completed.
+
+SQL> CREATE TABLE CUSTOMER (
+  2      customer_id   NUMBER PRIMARY KEY,
+  3      first_name    VARCHAR2(50)   NOT NULL,
+  4      last_name     VARCHAR2(50)   NOT NULL,
+  5      phone         VARCHAR2(20)   UNIQUE,
+  6      email         VARCHAR2(100)  UNIQUE
+  7  );
+
+Table created.
+
+SQL> CREATE SEQUENCE customer_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE customer_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL> DROP SEQUENCE customer_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE customer_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER customer_trg
+  2  BEFORE INSERT ON CUSTOMER
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.customer_id IS NULL THEN
+  6          SELECT customer_seq.NEXTVAL
+  7          INTO :NEW.customer_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE EMPLOYEE (
+  2      employee_id   NUMBER PRIMARY KEY,
+  3      first_name    VARCHAR2(50)   NOT NULL,
+  4      last_name     VARCHAR2(50)   NOT NULL,
+  5      role          VARCHAR2(30)   NOT NULL,
+  6      salary        NUMBER(10,2)   NOT NULL,
+  7      hire_date     DATE           DEFAULT SYSDATE NOT NULL
+  8  );
+
+Table created.
+
+SQL> CREATE SEQUENCE employee_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE employee_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL> DROP SEQUENCE employee_seq
+  2  employee_seq
+  3  
+SQL> DROP SEQUENCE employee_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE employee_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER employee_trg
+  2  BEFORE INSERT ON EMPLOYEE
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.employee_id IS NULL THEN
+  6          SELECT employee_seq.NEXTVAL
+  7          INTO :NEW.employee_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE TABLE_INFO (
+  2      table_id   NUMBER PRIMARY KEY,
+  3      capacity   NUMBER(3)      NOT NULL,
+  4      status     VARCHAR2(20)   DEFAULT 'Available'
+  5                               CHECK (status IN ('Available','Occupied','Reserved'))
+  6  );
+
+Table created.
+
+SQL>  DROP SEQUENCE  TABLE_INFO;
+ DROP SEQUENCE  TABLE_INFO
+                *
+ERROR at line 1:
+ORA-02289: sequence does not exist 
+
+
+SQL> CREATE SEQUENCE table_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE table_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL>  DROP SEQUENCE  table_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE table_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER table_trg
+  2  BEFORE INSERT ON TABLE_INFO
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.table_id IS NULL THEN
+  6          SELECT table_seq.NEXTVAL
+  7          INTO :NEW.table_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE RESERVATION (
+  2      reservation_id   NUMBER PRIMARY KEY,
+  3      customer_id      NUMBER      NOT NULL,
+  4      table_id         NUMBER      NOT NULL,
+  5      reservation_date DATE        NOT NULL,
+  6      guests           NUMBER(3)   NOT NULL,
+  7      CONSTRAINT fk_res_customer FOREIGN KEY (customer_id)
+  8          REFERENCES CUSTOMER(customer_id),
+  9      CONSTRAINT fk_res_table FOREIGN KEY (table_id)
+ 10          REFERENCES TABLE_INFO(table_id)
+ 11  );
+
+Table created.
+
+SQL>   DROP SEQUENCE  reservation_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE reservation_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER reservation_trg
+  2  BEFORE INSERT ON RESERVATION
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.reservation_id IS NULL THEN
+  6          SELECT reservation_seq.NEXTVAL
+  7          INTO :NEW.reservation_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE CATEGORY (
+  2      category_id   NUMBER PRIMARY KEY,
+  3      name          VARCHAR2(50)   NOT NULL UNIQUE
+  4  );
+
+Table created.
+
+SQL>  DROP SEQUENCE  category_seq;
+
+Sequence dropped.
+
+SQL> CREATE OR REPLACE TRIGGER category_trg
+  2  BEFORE INSERT ON CATEGORY
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.category_id IS NULL THEN
+  6          SELECT category_seq.NEXTVAL
+  7          INTO :NEW.category_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> SELECT sequence_name FROM user_sequences;
+
+SEQUENCE_NAME                                                                   
+------------------------------                                                  
+CUSTOMER_SEQ                                                                    
+EMPLOYEE_SEQ                                                                    
+INVENTORY_SEQ                                                                   
+LOGMNR_EVOLVE_SEQ$                                                              
+LOGMNR_SEQ$                                                                     
+LOGMNR_UIDS$                                                                    
+MENU_ITEM_SEQ                                                                   
+MVIEW$_ADVSEQ_GENERIC                                                           
+MVIEW$_ADVSEQ_ID                                                                
+ORDER_ITEM_SEQ                                                                  
+ORDER_SEQ                                                                       
+
+SEQUENCE_NAME                                                                   
+------------------------------                                                  
+PAYMENT_SEQ                                                                     
+PROD_SEQ                                                                        
+REPCAT$_EXCEPTIONS_S                                                            
+REPCAT$_FLAVORS_S                                                               
+REPCAT$_FLAVOR_NAME_S                                                           
+REPCAT$_REFRESH_TEMPLATES_S                                                     
+REPCAT$_REPPROP_KEY                                                             
+REPCAT$_RUNTIME_PARMS_S                                                         
+REPCAT$_TEMPLATE_OBJECTS_S                                                      
+REPCAT$_TEMPLATE_PARMS_S                                                        
+REPCAT$_TEMPLATE_REFGROUPS_S                                                    
+
+SEQUENCE_NAME                                                                   
+------------------------------                                                  
+REPCAT$_TEMPLATE_SITES_S                                                        
+REPCAT$_TEMP_OUTPUT_S                                                           
+REPCAT$_USER_AUTHORIZATIONS_S                                                   
+REPCAT$_USER_PARM_VALUES_S                                                      
+REPCAT_LOG_SEQUENCE                                                             
+RESERVATION_SEQ                                                                 
+SEQ_CUSTOMER_ID                                                                 
+SEQ_EMPLOYEE_ID                                                                 
+SEQ_INVENTORY_ID                                                                
+SEQ_MENU_ITEM_ID                                                                
+SEQ_ORDER_DETAIL_ID                                                             
+
+SEQUENCE_NAME                                                                   
+------------------------------                                                  
+SEQ_ORDER_ID                                                                    
+SEQ_TABLE_ID                                                                    
+TABLE_SEQ                                                                       
+TEMPLATE$_TARGETS_S                                                             
+
+37 rows selected.
+
+SQL> CREATE SEQUENCE category_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER category_trg
+  2  BEFORE INSERT ON CATEGORY
+  3  FOR EACH ROW
+  4  BEGIN
+  5  IF :NEW.category_id IS NULL THEN
+  6  SELECT category_seq.NEXTVAL
+  7  INTO :NEW.category_id
+  8  FROM dual;
+  9  END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE MENU_ITEM (
+  2      item_id        NUMBER PRIMARY KEY,
+  3      category_id    NUMBER         NOT NULL,
+  4      name           VARCHAR2(100)  NOT NULL,
+  5      price          NUMBER(8,2)    NOT NULL CHECK (price > 0),
+  6      availability   VARCHAR2(15)   DEFAULT 'Available'
+  7                                    CHECK (availability IN ('Available','Unavailable')),
+  8      CONSTRAINT fk_item_category FOREIGN KEY (category_id)
+  9          REFERENCES CATEGORY(category_id)
+ 10  );
+
+Table created.
+
+SQL>   DROP SEQUENCE   menu_item_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE menu_item_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER menu_item_trg
+  2  BEFORE INSERT ON MENU_ITEM
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.item_id IS NULL THEN
+  6          SELECT menu_item_seq.NEXTVAL
+  7          INTO :NEW.item_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE ORDERS (
+  2      order_id      NUMBER PRIMARY KEY,
+  3      customer_id   NUMBER         NOT NULL,
+  4      employee_id   NUMBER         NOT NULL,
+  5      table_id      NUMBER         NOT NULL,
+  6      order_date    DATE           DEFAULT SYSDATE NOT NULL,
+  7      status        VARCHAR2(20)   DEFAULT 'Pending'
+  8                                   CHECK (status IN ('Pending','In Progress','Served','Cancelled')),
+  9      CONSTRAINT fk_order_customer FOREIGN KEY (customer_id)
+ 10          REFERENCES CUSTOMER(customer_id),
+ 11      CONSTRAINT fk_order_employee FOREIGN KEY (employee_id)
+ 12          REFERENCES EMPLOYEE(employee_id),
+ 13      CONSTRAINT fk_order_table    FOREIGN KEY (table_id)
+ 14          REFERENCES TABLE_INFO(table_id)
+ 15  );
+
+Table created.
+
+SQL>  DROP SEQUENCE   menu_item_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE menu_item_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL>  DROP SEQUENCE   orders_seq;
+ DROP SEQUENCE   orders_seq
+                 *
+ERROR at line 1:
+ORA-02289: sequence does not exist 
+
+
+SQL> CREATE SEQUENCE orders_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER orders_trg
+  2  BEFORE INSERT ON ORDERS
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.order_id IS NULL THEN
+  6          SELECT orders_seq.NEXTVAL
+  7          INTO :NEW.order_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE ORDER_ITEM (
+  2      order_item_id   NUMBER PRIMARY KEY,
+  3      order_id        NUMBER       NOT NULL,
+  4      item_id         NUMBER       NOT NULL,
+  5      quantity        NUMBER(3)    NOT NULL CHECK (quantity > 0),
+  6      unit_price      NUMBER(8,2)  NOT NULL,
+  7      CONSTRAINT fk_oi_order FOREIGN KEY (order_id)
+  8          REFERENCES ORDERS(order_id),
+  9      CONSTRAINT fk_oi_item  FOREIGN KEY (item_id)
+ 10          REFERENCES MENU_ITEM(item_id)
+ 11  );
+
+Table created.
+
+SQL> CREATE SEQUENCE order_item_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE order_item_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL> DROP SEQUENCE   order_item_seq;
+
+Sequence dropped.
+
+SQL> CREATE SEQUENCE order_item_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER order_item_trg
+  2  BEFORE INSERT ON ORDER_ITEM
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.order_item_id IS NULL THEN
+  6          SELECT order_item_seq.NEXTVAL
+  7          INTO :NEW.order_item_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Trigger created.
+
+SQL> CREATE TABLE PAYMENT (
+  2      payment_id     NUMBER PRIMARY KEY,
+  3      order_id       NUMBER NOT NULL UNIQUE,
+  4      payment_date   DATE   DEFAULT SYSDATE NOT NULL,
+  5      amount         NUMBER(10,2) NOT NULL CHECK (amount > 0),
+  6      method         VARCHAR2(20) NOT NULL
+  7                     CHECK (method IN ('Cash','Credit Card','Debit Card','Online')),
+  8      CONSTRAINT fk_pay_order FOREIGN KEY (order_id)
+  9          REFERENCES ORDERS(order_id)
+ 10  );
+
+Table created.
+
+SQL> CREATE SEQUENCE payment_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE payment_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL>  DROP SEQUENCE   payment_seq;
+
+Sequence dropped.
+
+SQL> CREATE OR REPLACE TRIGGER payment_trg
+  2  BEFORE INSERT ON PAYMENT
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.payment_id IS NULL THEN
+  6          SELECT payment_seq.NEXTVAL
+  7          INTO :NEW.payment_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> CREATE OR REPLACE TRIGGER payment_trg
+  2  BEFORE INSERT ON PAYMENT
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.payment_id IS NULL THEN
+  6          SELECT payment_seq.NEXTVAL
+  7          INTO :NEW.payment_id
+  8          FROM dual;
+  9      END IF;
+ 10  END;
+ 11  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> SHOW ERRORS TRIGGER payment_trg;
+Errors for TRIGGER PAYMENT_TRG:
+
+LINE/COL ERROR                                                                  
+-------- -----------------------------------------------------------------      
+3/9      PL/SQL: SQL Statement ignored                                          
+3/16     PL/SQL: ORA-02289: sequence does not exist                             
+SQL> CREATE OR REPLACE TRIGGER payment_trg
+  2  BEFORE INSERT ON PAYMENT
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.payment_id IS NULL THEN
+  6          :NEW.payment_id := payment_seq.NEXTVAL;
+  7      END IF;
+  8  END;
+  9  /
+
+Warning: Trigger created with compilation errors.
+
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> spool off
+
+SQL> payment_id NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+SP2-0734: unknown command beginning "payment_id..." - rest of line ignored.
+SQL> DROP TRIGGER payment_trg;
+
+Trigger dropped.
+
+SQL> CREATE SEQUENCE payment_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+
+Sequence created.
+
+SQL> CREATE OR REPLACE TRIGGER payment_trg
+  2  BEFORE INSERT ON PAYMENT
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.payment_id IS NULL THEN
+  6          :NEW.payment_id := payment_seq.NEXTVAL;
+  7      END IF;
+  8  END;
+  9  /
+
+Trigger created.
+
+SQL> CREATE TABLE INVENTORY (
+  2      inventory_id      NUMBER PRIMARY KEY,
+  3      ingredient_name   VARCHAR2(100) NOT NULL UNIQUE,
+  4      quantity          NUMBER(10,2)  NOT NULL CHECK (quantity >= 0),
+  5      unit              VARCHAR2(20)  NOT NULL,   -- kg, litre, piece, etc.
+  6      reorder_level     NUMBER(10,2)  NOT NULL
+  7  );
+
+Table created.
+
+SQL> CREATE SEQUENCE inventory_seq
+  2  START WITH 1
+  3  INCREMENT BY 1
+  4  NOCACHE
+  5  NOCYCLE;
+CREATE SEQUENCE inventory_seq
+                *
+ERROR at line 1:
+ORA-00955: name is already used by an existing object 
+
+
+SQL> CREATE OR REPLACE TRIGGER inventory_trg
+  2  BEFORE INSERT ON INVENTORY
+  3  FOR EACH ROW
+  4  BEGIN
+  5      IF :NEW.inventory_id IS NULL THEN
+  6          :NEW.inventory_id := inventory_seq.NEXTVAL;
+  7      END IF;
+  8  END;
+  9  /
+
+Trigger created.
+
+SQL> INSERT INTO CUSTOMER (first_name, last_name, phone, email)
+  2  VALUES ('Ahmad', 'Khalil', '0599-111111', 'ahmad@mail.com');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO CUSTOMER (first_name, last_name, phone, email)
+  2  VALUES ('Sara', 'Nabulsi', '0599-222222', 'sara@mail.com');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO CUSTOMER (first_name, last_name, phone, email)
+  2  VALUES ('Omar', 'Haddad', '0599-333333', 'omar@mail.com');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO CUSTOMER (first_name, last_name, phone, email)
+  2  VALUES ('Lina', 'Mansour', '0599-444444', 'lina@mail.com');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO CUSTOMER (first_name, last_name, phone, email)
+  2  VALUES ('Yousef', 'Barakat', '0599-555555', 'yousef@mail.com');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO EMPLOYEE (first_name, last_name, role, salary, hire_date)
+  2  VALUES ('Mohammed', 'Abu-Ali', 'Manager', 3500, DATE '2020-01-15');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO EMPLOYEE (first_name, last_name, role, salary, hire_date)
+  2  VALUES ('Rania', 'Saleh', 'Waiter', 1800, DATE '2021-06-01');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO EMPLOYEE (first_name, last_name, role, salary, hire_date)
+  2  VALUES ('Tariq', 'Jaber', 'Chef', 2800, DATE '2019-03-20');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO EMPLOYEE (first_name, last_name, role, salary, hire_date)
+  2  VALUES ('Hana', 'Zidan', 'Waiter', 1800, DATE '2022-09-05');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO EMPLOYEE (first_name, last_name, role, salary, hire_date)
+  2  VALUES ('Fares', 'Hamdan', 'Cashier', 2000, DATE '2023-01-10');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO TABLE_INFO (capacity, status) VALUES (2, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO TABLE_INFO (capacity, status) VALUES (4, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO TABLE_INFO (capacity, status) VALUES (4, 'Occupied');
+
+1 row created.
+
+SQL> INSERT INTO TABLE_INFO (capacity, status) VALUES (6, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO TABLE_INFO (capacity, status) VALUES (8, 'Reserved');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO RESERVATION (customer_id, table_id, reservation_date, guests)
+  2  VALUES (1, 2, DATE '2025-06-10', 3);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO RESERVATION (customer_id, table_id, reservation_date, guests)
+  2  VALUES (3, 5, DATE '2025-06-11', 7);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO RESERVATION (customer_id, table_id, reservation_date, guests)
+  2  VALUES (5, 4, DATE '2025-06-12', 5);
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO CATEGORY (name) VALUES ('Starters');
+
+1 row created.
+
+SQL> INSERT INTO CATEGORY (name) VALUES ('Main Course');
+
+1 row created.
+
+SQL> INSERT INTO CATEGORY (name) VALUES ('Desserts');
+
+1 row created.
+
+SQL> INSERT INTO CATEGORY (name) VALUES ('Beverages');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (1, 'Hummus Plate', 15.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (1, 'Fattoush Salad', 12.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (2, 'Grilled Chicken', 45.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (2, 'Lamb Mansaf', 65.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (2, 'Vegetarian Pasta', 35.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (3, 'Knafeh', 20.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (3, 'Baklava', 18.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (4, 'Fresh Juice', 12.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (4, 'Arabic Coffee', 8.00, 'Available');
+
+1 row created.
+
+SQL> INSERT INTO MENU_ITEM (category_id, name, price, availability) VALUES (4, 'Soft Drink', 7.00, 'Available');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO ORDERS (customer_id, employee_id, table_id, order_date, status)
+  2  VALUES (1, 2, 3, DATE '2025-06-01', 'Served');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDERS (customer_id, employee_id, table_id, order_date, status)
+  2  VALUES (2, 4, 2, DATE '2025-06-02', 'Served');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDERS (customer_id, employee_id, table_id, order_date, status)
+  2  VALUES (3, 2, 1, DATE '2025-06-03', 'In Progress');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDERS (customer_id, employee_id, table_id, order_date, status)
+  2  VALUES (4, 4, 4, DATE '2025-06-04', 'Pending');
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDERS (customer_id, employee_id, table_id, order_date, status)
+  2  VALUES (5, 2, 3, DATE '2025-06-05', 'Served');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (1, 1, 1, 15.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (1, 3, 2, 45.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (1, 8, 2, 12.00);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (2, 2, 1, 12.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (2, 4, 1, 65.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (2, 6, 2, 20.00);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (3, 5, 1, 35.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (3, 9, 2, 8.00);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (4, 1, 2, 15.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (4, 7, 1, 18.00);
+
+1 row created.
+
+SQL> 
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (5, 4, 1, 65.00);
+
+1 row created.
+
+SQL> INSERT INTO ORDER_ITEM (order_id, item_id, quantity, unit_price) VALUES (5, 10, 3, 7.00);
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO PAYMENT (order_id, payment_date, amount, method) VALUES (1, DATE '2025-06-01', 117.00, 'Cash');
+
+1 row created.
+
+SQL> INSERT INTO PAYMENT (order_id, payment_date, amount, method) VALUES (2, DATE '2025-06-02', 117.00, 'Credit Card');
+
+1 row created.
+
+SQL> INSERT INTO PAYMENT (order_id, payment_date, amount, method) VALUES (5, DATE '2025-06-05', 86.00, 'Cash');
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Chicken Breast',  20.0, 'kg',     5.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Lamb Meat',       15.0, 'kg',     4.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Olive Oil',        8.0, 'litre',  2.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Rice',            30.0, 'kg',    10.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Tomatoes',        12.0, 'kg',     3.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Flour',           25.0, 'kg',     8.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Sugar',           10.0, 'kg',     3.0);
+
+1 row created.
+
+SQL> INSERT INTO INVENTORY (ingredient_name, quantity, unit, reorder_level) VALUES ('Soft Drink Cans', 48.0, 'piece', 12.0);
+
+1 row created.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> CREATE OR REPLACE VIEW vw_customers AS
+  2  SELECT
+  3      customer_id,
+  4      first_name || ' ' || last_name AS full_name,
+  5      phone,
+  6      email
+  7  FROM CUSTOMER;
+
+View created.
+
+SQL> CREATE OR REPLACE VIEW vw_menu AS
+  2  SELECT
+  3      m.item_id,
+  4      c.name AS category,
+  5      m.name AS item_name,
+  6      m.price,
+  7      m.availability
+  8  FROM MENU_ITEM m
+  9  JOIN CATEGORY c ON m.category_id = c.category_id;
+
+View created.
+
+SQL> CREATE OR REPLACE VIEW vw_menu AS
+  2  SELECT
+  3      m.item_id,
+  4      c.name AS category,
+  5      m.name AS item_name,
+  6      m.price,
+  7      m.availability
+  8  FROM MENU_ITEM m
+  9  JOIN CATEGORY c ON m.category_id = c.category_id;
+
+View created.
+
+SQL> CREATE OR REPLACE VIEW vw_order_summary AS
+  2  SELECT
+  3      o.order_id,
+  4      cu.first_name || ' ' || cu.last_name AS customer,
+  5      SUM(oi.quantity * oi.unit_price) AS order_total
+  6  FROM ORDERS o
+  7  JOIN CUSTOMER cu ON o.customer_id = cu.customer_id
+  8  JOIN ORDER_ITEM oi ON o.order_id = oi.order_id
+  9  GROUP BY o.order_id, cu.first_name, cu.last_name;
+
+View created.
+
+SQL> CREATE OR REPLACE VIEW vw_category_revenue AS
+  2  SELECT
+  3      c.name AS category,
+  4      SUM(oi.quantity * oi.unit_price) AS revenue
+  5  FROM ORDER_ITEM oi
+  6  JOIN MENU_ITEM m ON m.item_id = oi.item_id
+  7  JOIN CATEGORY c ON c.category_id = m.category_id
+  8  GROUP BY c.name;
+
+View created.
+
+SQL> CREATE OR REPLACE VIEW vw_inventory_alert AS
+  2  SELECT
+  3      ingredient_name,
+  4      quantity,
+  5      reorder_level,
+  6      (reorder_level - quantity) AS shortage
+  7  FROM INVENTORY
+  8  WHERE quantity < reorder_level;
+
+View created.
+
+SQL>
+
+CREATE OR REPLACE FUNCTION get_price_after_tax (p_item_price IN NUMBER) 
+RETURN NUMBER 
+IS
+    v_tax_rate CONSTANT NUMBER := 0.15;
+BEGIN
+    RETURN ROUND(p_item_price * (1 + v_tax_rate), 2);
+END;
+/
+
+SELECT 
+    item_name, 
+    price AS original_price, 
+    get_price_after_tax(price) AS price_with_tax
+FROM Menu_Items;
+
+SQL> SELECT customer_id,
+  2         first_name || ' ' || last_name AS full_name,
+  3         phone,
+  4         email
+  5  FROM   CUSTOMER
+  6  ORDER  BY customer_id;
+
+CUSTOMER_ID                                                                     
+-----------                                                                     
+FULL_NAME                                                                       
+--------------------------------------------------------------------------------
+PHONE                                                                           
+--------------------                                                            
+EMAIL                                                                           
+--------------------------------------------------------------------------------
+          1                                                                     
+Ahmad Khalil                                                                    
+0599-111111                                                                     
+ahmad@mail.com                                                                  
+                                                                                
+
+CUSTOMER_ID                                                                     
+-----------                                                                     
+FULL_NAME                                                                       
+--------------------------------------------------------------------------------
+PHONE                                                                           
+--------------------                                                            
+EMAIL                                                                           
+--------------------------------------------------------------------------------
+          2                                                                     
+Sara Nabulsi                                                                    
+0599-222222                                                                     
+sara@mail.com                                                                   
+                                                                                
+
+CUSTOMER_ID                                                                     
+-----------                                                                     
+FULL_NAME                                                                       
+--------------------------------------------------------------------------------
+PHONE                                                                           
+--------------------                                                            
+EMAIL                                                                           
+--------------------------------------------------------------------------------
+          3                                                                     
+Omar Haddad                                                                     
+0599-333333                                                                     
+omar@mail.com                                                                   
+                                                                                
+
+CUSTOMER_ID                                                                     
+-----------                                                                     
+FULL_NAME                                                                       
+--------------------------------------------------------------------------------
+PHONE                                                                           
+--------------------                                                            
+EMAIL                                                                           
+--------------------------------------------------------------------------------
+          4                                                                     
+Lina Mansour                                                                    
+0599-444444                                                                     
+lina@mail.com                                                                   
+                                                                                
+
+CUSTOMER_ID                                                                     
+-----------                                                                     
+FULL_NAME                                                                       
+--------------------------------------------------------------------------------
+PHONE                                                                           
+--------------------                                                            
+EMAIL                                                                           
+--------------------------------------------------------------------------------
+          5                                                                     
+Yousef Barakat                                                                  
+0599-555555                                                                     
+yousef@mail.com                                                                 
+                                                                                
+
+SQL> SELECT m.item_id,
+  2         c.name AS category,
+  3         m.name AS item,
+  4         m.price,
+  5         m.availability
+  6  FROM   MENU_ITEM m
+  7  JOIN   CATEGORY c ON c.category_id = m.category_id
+  8  ORDER  BY c.name, m.price DESC;
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+         8 Beverages                                                            
+Fresh Juice                                                                     
+        12 Available                                                            
+                                                                                
+         9 Beverages                                                            
+Arabic Coffee                                                                   
+         8 Available                                                            
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+                                                                                
+        10 Beverages                                                            
+Soft Drink                                                                      
+         7 Available                                                            
+                                                                                
+         6 Desserts                                                             
+Knafeh                                                                          
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+        20 Available                                                            
+                                                                                
+         7 Desserts                                                             
+Baklava                                                                         
+        18 Available                                                            
+                                                                                
+         4 Main Course                                                          
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+Lamb Mansaf                                                                     
+        65 Available                                                            
+                                                                                
+         3 Main Course                                                          
+Grilled Chicken                                                                 
+        45 Available                                                            
+                                                                                
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+         5 Main Course                                                          
+Vegetarian Pasta                                                                
+        35 Available                                                            
+                                                                                
+         1 Starters                                                             
+Hummus Plate                                                                    
+        15 Available                                                            
+
+   ITEM_ID CATEGORY                                                             
+---------- --------------------------------------------------                   
+ITEM                                                                            
+--------------------------------------------------------------------------------
+     PRICE AVAILABILITY                                                         
+---------- ---------------                                                      
+                                                                                
+         2 Starters                                                             
+Fattoush Salad                                                                  
+        12 Available                                                            
+                                                                                
+
+10 rows selected.
+
+SQL> 
+SQL> SELECT o.order_id,
+  2         m.name                    AS item,
+  3         oi.quantity,
+  4         oi.unit_price,
+  5         oi.quantity * oi.unit_price AS line_total
+  6  FROM   ORDER_ITEM oi
+  7  JOIN   ORDERS     o  ON o.order_id  = oi.order_id
+  8  JOIN   MENU_ITEM  m  ON m.item_id   = oi.item_id
+  9  ORDER  BY o.order_id;
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+         1                                                                      
+Grilled Chicken                                                                 
+         2         45         90                                                
+                                                                                
+         1                                                                      
+Hummus Plate                                                                    
+         1         15         15                                                
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+                                                                                
+         1                                                                      
+Fresh Juice                                                                     
+         2         12         24                                                
+                                                                                
+         2                                                                      
+Lamb Mansaf                                                                     
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+         1         65         65                                                
+                                                                                
+         2                                                                      
+Fattoush Salad                                                                  
+         1         12         12                                                
+                                                                                
+         2                                                                      
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+Knafeh                                                                          
+         2         20         40                                                
+                                                                                
+         3                                                                      
+Vegetarian Pasta                                                                
+         1         35         35                                                
+                                                                                
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+         3                                                                      
+Arabic Coffee                                                                   
+         2          8         16                                                
+                                                                                
+         4                                                                      
+Hummus Plate                                                                    
+         2         15         30                                                
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+                                                                                
+         4                                                                      
+Baklava                                                                         
+         1         18         18                                                
+                                                                                
+         5                                                                      
+Lamb Mansaf                                                                     
+
+  ORDER_ID                                                                      
+----------                                                                      
+ITEM                                                                            
+--------------------------------------------------------------------------------
+  QUANTITY UNIT_PRICE LINE_TOTAL                                                
+---------- ---------- ----------                                                
+         1         65         65                                                
+                                                                                
+         5                                                                      
+Soft Drink                                                                      
+         3          7         21                                                
+                                                                                
+
+12 rows selected.
+
+SQL> SELECT o.order_id,
+  2         cu.first_name || ' ' || cu.last_name AS customer,
+  3         SUM(oi.quantity * oi.unit_price)      AS order_total,
+  4         p.method,
+  5         p.amount                             AS amount_paid
+  6  FROM   ORDERS     o
+  7  JOIN   CUSTOMER   cu ON cu.customer_id = o.customer_id
+  8  JOIN   ORDER_ITEM oi ON oi.order_id    = o.order_id
+  9  LEFT   JOIN PAYMENT p ON p.order_id    = o.order_id
+ 10  GROUP  BY o.order_id, cu.first_name, cu.last_name, p.method, p.amount
+ 11  ORDER  BY o.order_id;
+
+  ORDER_ID                                                                      
+----------                                                                      
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+ORDER_TOTAL METHOD               AMOUNT_PAID                                    
+----------- -------------------- -----------                                    
+         1                                                                      
+Ahmad Khalil                                                                    
+        129 Cash                         117                                    
+                                                                                
+         2                                                                      
+Sara Nabulsi                                                                    
+        117 Credit Card                  117                                    
+
+  ORDER_ID                                                                      
+----------                                                                      
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+ORDER_TOTAL METHOD               AMOUNT_PAID                                    
+----------- -------------------- -----------                                    
+                                                                                
+         3                                                                      
+Omar Haddad                                                                     
+         51                                                                     
+                                                                                
+         4                                                                      
+Lina Mansour                                                                    
+
+  ORDER_ID                                                                      
+----------                                                                      
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+ORDER_TOTAL METHOD               AMOUNT_PAID                                    
+----------- -------------------- -----------                                    
+         48                                                                     
+                                                                                
+         5                                                                      
+Yousef Barakat                                                                  
+         86 Cash                          86                                    
+                                                                                
+
+SQL> SELECT TO_CHAR(SUM(amount), 'FM99,999.00') || ' ILS' AS total_revenue
+  2  FROM   PAYMENT;
+
+TOTAL_REVENUE                                                                   
+--------------                                                                  
+320.00 ILS                                                                      
+
+SQL> SELECT m.name          AS item,
+  2         SUM(oi.quantity) AS total_sold,
+  3         SUM(oi.quantity * oi.unit_price) AS revenue
+  4  FROM   ORDER_ITEM oi
+  5  JOIN   MENU_ITEM  m ON m.item_id = oi.item_id
+  6  GROUP  BY m.name
+  7  ORDER  BY total_sold DESC;
+
+ITEM                                                                            
+--------------------------------------------------------------------------------
+TOTAL_SOLD    REVENUE                                                           
+---------- ----------                                                           
+Soft Drink                                                                      
+         3         21                                                           
+                                                                                
+Hummus Plate                                                                    
+         3         45                                                           
+                                                                                
+Grilled Chicken                                                                 
+         2         90                                                           
+                                                                                
+
+ITEM                                                                            
+--------------------------------------------------------------------------------
+TOTAL_SOLD    REVENUE                                                           
+---------- ----------                                                           
+Fresh Juice                                                                     
+         2         24                                                           
+                                                                                
+Knafeh                                                                          
+         2         40                                                           
+                                                                                
+Arabic Coffee                                                                   
+         2         16                                                           
+                                                                                
+
+ITEM                                                                            
+--------------------------------------------------------------------------------
+TOTAL_SOLD    REVENUE                                                           
+---------- ----------                                                           
+Lamb Mansaf                                                                     
+         2        130                                                           
+                                                                                
+Vegetarian Pasta                                                                
+         1         35                                                           
+                                                                                
+Fattoush Salad                                                                  
+         1         12                                                           
+                                                                                
+
+ITEM                                                                            
+--------------------------------------------------------------------------------
+TOTAL_SOLD    REVENUE                                                           
+---------- ----------                                                           
+Baklava                                                                         
+         1         18                                                           
+                                                                                
+
+10 rows selected.
+
+SQL> 
+SQL> SELECT em.employee_id,
+  2         em.first_name || ' ' || em.last_name AS employee,
+  3         em.role,
+  4         COUNT(o.order_id) AS orders_handled
+  5  FROM   EMPLOYEE em
+  6  LEFT   JOIN ORDERS o ON o.employee_id = em.employee_id
+  7  GROUP  BY em.employee_id, em.first_name, em.last_name, em.role
+  8  ORDER  BY orders_handled DESC;
+
+EMPLOYEE_ID                                                                     
+-----------                                                                     
+EMPLOYEE                                                                        
+--------------------------------------------------------------------------------
+ROLE                           ORDERS_HANDLED                                   
+------------------------------ --------------                                   
+          2                                                                     
+Rania Saleh                                                                     
+Waiter                                      3                                   
+                                                                                
+          4                                                                     
+Hana Zidan                                                                      
+Waiter                                      2                                   
+
+EMPLOYEE_ID                                                                     
+-----------                                                                     
+EMPLOYEE                                                                        
+--------------------------------------------------------------------------------
+ROLE                           ORDERS_HANDLED                                   
+------------------------------ --------------                                   
+                                                                                
+          1                                                                     
+Mohammed Abu-Ali                                                                
+Manager                                     0                                   
+                                                                                
+          3                                                                     
+Tariq Jaber                                                                     
+
+EMPLOYEE_ID                                                                     
+-----------                                                                     
+EMPLOYEE                                                                        
+--------------------------------------------------------------------------------
+ROLE                           ORDERS_HANDLED                                   
+------------------------------ --------------                                   
+Chef                                        0                                   
+                                                                                
+          5                                                                     
+Fares Hamdan                                                                    
+Cashier                                     0                                   
+                                                                                
+
+SQL> 
+SQL> SELECT cu.first_name || ' ' || cu.last_name AS customer,
+  2         cu.phone,
+  3         TO_CHAR(r.reservation_date, 'DD-MON-YYYY') AS reserved_on,
+  4         r.guests,
+  5         t.capacity AS table_capacity
+  6  FROM   RESERVATION r
+  7  JOIN   CUSTOMER    cu ON cu.customer_id = r.customer_id
+  8  JOIN   TABLE_INFO  t  ON t.table_id     = r.table_id
+  9  ORDER  BY r.reservation_date;
+
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+PHONE                RESERVED_ON                          GUESTS TABLE_CAPACITY 
+-------------------- -------------------------------- ---------- -------------- 
+Ahmad Khalil                                                                    
+0599-111111          10-يونيو -2025                            3              4 
+                                                                                
+Omar Haddad                                                                     
+0599-333333          11-يونيو -2025                            7              8 
+                                                                                
+Yousef Barakat                                                                  
+0599-555555          12-يونيو -2025                            5              6 
+                                                                                
+
+SQL> 
+SQL> SELECT ingredient_name,
+  2         quantity,
+  3         unit,
+  4         reorder_level,
+  5         reorder_level - quantity AS shortage
+  6  FROM   INVENTORY
+  7  WHERE  quantity < reorder_level
+  8  ORDER  BY shortage DESC;
+
+no rows selected
+
+SQL> 
+SQL> SELECT c.name          AS category,
+  2         SUM(oi.quantity * oi.unit_price) AS category_revenue
+  3  FROM   ORDER_ITEM oi
+  4  JOIN   MENU_ITEM  m ON m.item_id     = oi.item_id
+  5  JOIN   CATEGORY   c ON c.category_id = m.category_id
+  6  GROUP  BY c.name
+  7  ORDER  BY category_revenue DESC;
+
+CATEGORY                                           CATEGORY_REVENUE             
+-------------------------------------------------- ----------------             
+Main Course                                                     255             
+Beverages                                                        61             
+Desserts                                                         58             
+Starters                                                         57             
+
+SQL> 
+SQL> SELECT o.order_id,
+  2         cu.first_name || ' ' || cu.last_name AS customer,
+  3         o.order_date,
+  4         o.status
+  5  FROM   ORDERS   o
+  6  JOIN   CUSTOMER cu ON cu.customer_id = o.customer_id
+  7  WHERE  o.order_id NOT IN (SELECT order_id FROM PAYMENT)
+  8  ORDER  BY o.order_date;
+
+  ORDER_ID                                                                      
+----------                                                                      
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+ORDER_DA STATUS                                                                 
+-------- --------------------                                                   
+         3                                                                      
+Omar Haddad                                                                     
+03/06/25 In Progress                                                            
+                                                                                
+         4                                                                      
+Lina Mansour                                                                    
+04/06/25 Pending                                                                
+
+  ORDER_ID                                                                      
+----------                                                                      
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+ORDER_DA STATUS                                                                 
+-------- --------------------                                                   
+                                                                                
+
+SQL> 
+SQL> SELECT cu.first_name || ' ' || cu.last_name AS customer,
+  2         COUNT(DISTINCT o.order_id)            AS total_orders,
+  3         ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id), 2) AS avg_order_value
+  4  FROM   CUSTOMER   cu
+  5  JOIN   ORDERS     o  ON o.customer_id  = cu.customer_id
+  6  JOIN   ORDER_ITEM oi ON oi.order_id    = o.order_id
+  7  GROUP  BY cu.customer_id, cu.first_name, cu.last_name
+  8  ORDER  BY avg_order_value DESC;
+
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+TOTAL_ORDERS AVG_ORDER_VALUE                                                    
+------------ ---------------                                                    
+Ahmad Khalil                                                                    
+           1             129                                                    
+                                                                                
+Sara Nabulsi                                                                    
+           1             117                                                    
+                                                                                
+Yousef Barakat                                                                  
+           1              86                                                    
+                                                                                
+
+CUSTOMER                                                                        
+--------------------------------------------------------------------------------
+TOTAL_ORDERS AVG_ORDER_VALUE                                                    
+------------ ---------------                                                    
+Omar Haddad                                                                     
+           1              51                                                    
+                                                                                
+Lina Mansour                                                                    
+           1              48                                                    
+                                                                                
+
+SQL> commit;
+
+Commit complete.
+
+SQL> 
+SQL> COMMIT;
+
+Commit complete.
+
+SQL> 
+SQL> 
+SQL> spool of;
+
+
